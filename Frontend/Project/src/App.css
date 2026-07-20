@@ -550,9 +550,9 @@ body {
   font-weight: 400;
   text-decoration: none;
   padding: 5px 30px;
-  position: absolute;
+  position: relative;
   left: 45%;
-  bottom: 5%;
+  top: 20px;
 }
 .viewall:hover {
   background-color: transparent;
@@ -968,6 +968,7 @@ body {
 .create_course_button {
   background-color: #0da159;
   color: #fff;
+  padding: 10px 50px;
 }
 .create_course_button:hover {
   background-color: transparent;

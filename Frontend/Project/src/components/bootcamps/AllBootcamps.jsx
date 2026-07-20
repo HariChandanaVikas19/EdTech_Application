@@ -47,7 +47,7 @@ const AllBootcamps = () => {
         },
       });
       toast.success("Bootcamp deleted successfully!!");
-      fetchBootcamps(); 
+      fetchBootcamps();
     } catch (error) {
       console.error(error);
       toast.error("Error deleting bootcamp!");
@@ -59,7 +59,9 @@ const AllBootcamps = () => {
       <div className="all_bootcamps">
         <SearchBootcamp handleSearch={handleSearch} />
         <div className="back_createButton">
-          <Link className="back" to="/">Back</Link>
+          <Link className="back" to="/">
+            Back
+          </Link>
           {(role === "admin" || role === "publisher") && (
             <Link to="/create-bootcamp" className="create_bootcamp">
               Create Bootcamp
@@ -105,7 +107,7 @@ const AllBootcamps = () => {
                           to={`/create-course/${bootcamp._id}`}
                           className="create_course_button"
                         >
-                          Create Course
+                          CreateCourse
                         </Link>
                         <Link
                           to={`/edit-bootcamp/${bootcamp._id}`}
@@ -138,7 +140,3 @@ const AllBootcamps = () => {
 };
 
 export default AllBootcamps;
-
-
-
-
