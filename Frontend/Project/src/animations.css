@@ -1,0 +1,373 @@
+/* =====================================================================
+   animations.css — every bit of motion in the app lives in this file.
+   Imported after App.css so equal-specificity rules here win.
+
+   Note: entrance animations use `backwards` (not `both`/`forwards`) as the
+   fill-mode, so once they finish the element goes back to its normal style
+   and hover transforms in App.css keep working.
+   ===================================================================== */
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ------------------------------------------------------------ keyframes */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fadeDown {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes floatA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-40px, 50px, 0) scale(1.1);
+  }
+}
+@keyframes floatB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(50px, -40px, 0) scale(1.12);
+  }
+}
+@keyframes shimmer {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(120%);
+  }
+}
+@keyframes glowPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(25, 118, 210, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(25, 118, 210, 0);
+  }
+}
+
+/* --------------------------------------------------------------- header */
+.header {
+  animation: fadeDown 0.6s var(--ease-out) backwards;
+  transition:
+    box-shadow 0.3s ease,
+    background-color 0.3s ease;
+}
+.header.scrolled {
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28);
+}
+
+/* animated underline on desktop nav links */
+.nav-links a {
+  position: relative;
+}
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s var(--ease-out);
+}
+.nav-links a:hover::after,
+.nav-links a:focus-visible::after {
+  transform: scaleX(1);
+}
+@media (max-width: 1024px) {
+  .nav-links a::after {
+    display: none;
+  }
+  .nav-links li {
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s var(--ease-out);
+  }
+  /* menu items cascade in when the panel opens */
+  .nav-links:not(.active) li {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  .nav-links.active li:nth-child(1) {
+    transition-delay: 0.04s;
+  }
+  .nav-links.active li:nth-child(2) {
+    transition-delay: 0.09s;
+  }
+  .nav-links.active li:nth-child(3) {
+    transition-delay: 0.14s;
+  }
+  .nav-links.active li:nth-child(4) {
+    transition-delay: 0.19s;
+  }
+  .nav-links.active li:nth-child(5) {
+    transition-delay: 0.24s;
+  }
+  .nav-links.active li:nth-child(6) {
+    transition-delay: 0.29s;
+  }
+}
+
+.logoBlock .logo {
+  transition: transform 0.3s var(--ease-spring);
+}
+.logoBlock .logo:hover {
+  transform: scale(1.06);
+}
+
+.button_block .register-button:active,
+.main_btn:active,
+.viewall:active {
+  transform: scale(0.97);
+}
+
+/* ----------------------------------------------------------------- hero */
+.main_block {
+  position: relative;
+  isolation: isolate;
+}
+/* two soft blurred orbs drifting behind the hero text */
+.main_block::before,
+.main_block::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.4;
+  pointer-events: none;
+}
+.main_block::before {
+  width: clamp(240px, 36vw, 440px);
+  height: clamp(240px, 36vw, 440px);
+  background: #1976d2;
+  top: -80px;
+  right: -60px;
+  animation: floatA 14s ease-in-out infinite;
+}
+.main_block::after {
+  width: clamp(200px, 30vw, 360px);
+  height: clamp(200px, 30vw, 360px);
+  background: #0da159;
+  bottom: -100px;
+  left: -60px;
+  animation: floatB 18s ease-in-out infinite;
+}
+
+.main_home > * {
+  animation: fadeUp 0.8s var(--ease-out) backwards;
+}
+.main_home > :nth-child(1) {
+  animation-delay: 0.15s;
+}
+.main_home > :nth-child(2) {
+  animation-delay: 0.3s;
+}
+.main_home > :nth-child(3) {
+  animation:
+    fadeUp 0.8s var(--ease-out) 0.45s backwards,
+    glowPulse 2.8s ease-out 1.6s infinite;
+}
+
+/* light sweep across the call-to-action on hover */
+.main_btn {
+  position: relative;
+  overflow: hidden;
+}
+.main_btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 70%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+.main_btn:hover::after {
+  animation: shimmer 0.9s ease;
+}
+
+/* ---------------------------------------------------- scroll reveal ---
+   Elements with .reveal start hidden and fade up when they scroll into view
+   (see hooks/useScrollReveal.js). Set style={{ "--i": n }} to stagger.   */
+.reveal {
+  opacity: 0;
+}
+.reveal.is-visible {
+  opacity: 1;
+  animation: fadeUp 0.75s var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 110ms);
+}
+
+/* ------------------------------------------------------ home page cards */
+.course_block .home_bootcamps .home_single_bootcamp:hover h2 {
+  color: #0d47a1;
+}
+.home_single_bootcamp h2 {
+  transition: color 0.3s ease;
+}
+.feedback:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.15);
+}
+
+/* ----------------------------------------------- list / detail pages --- */
+.bootcamp_container,
+.all_courses .single_course {
+  animation: fadeUp 0.6s var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+.bootcamp_container .single_bootcamp {
+  transition:
+    transform 0.3s var(--ease-out),
+    box-shadow 0.3s ease;
+}
+.bootcamp_container .single_bootcamp:hover {
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.16);
+}
+.all_courses .back,
+.back_createButton,
+.searchBlock,
+.single_course_container .back {
+  animation: fadeUp 0.5s var(--ease-out) backwards;
+}
+.single_course_data,
+.formContainer .form,
+.createBootcampContainer .form,
+.profile_page .profile_details {
+  animation: fadeUp 0.65s var(--ease-out) backwards;
+}
+.profile_details img {
+  animation: popIn 0.6s var(--ease-spring) 0.25s backwards;
+}
+
+/* buttons: smooth state changes + a pressed state */
+.btn_container a,
+.btn_container button,
+.single_course .button_container a,
+.single_course_button_section a,
+.back_createButton a,
+.all_courses .back,
+.single_course_container .back,
+.formContainer .back_button,
+.readmore,
+.course_registration button,
+.home_bootcamps .home_single_bootcamp .show {
+  transition: all 0.3s var(--ease-out);
+}
+.btn_container a:active,
+.btn_container button:active,
+.single_course .button_container a:active,
+.single_course_button_section a:active,
+.back_createButton a:active,
+.readmore:active {
+  transform: scale(0.96);
+}
+.single_course_button_section a:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+}
+.formContainer .back_button:hover {
+  transform: translateX(-3px);
+  background-color: #004494;
+}
+
+/* ------------------------------------------------------------- forms --- */
+.form-group input,
+.createBootcampContainer input,
+.createBootcampContainer textarea,
+.createBootcampContainer select {
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+.form-group input:focus,
+.createBootcampContainer input:focus,
+.createBootcampContainer textarea:focus,
+.createBootcampContainer select:focus {
+  box-shadow: 0 0 0 4px rgba(25, 118, 210, 0.2);
+}
+.form-group .button:active,
+.createBootcampContainer button:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+}
+/* error text under a field eases in instead of popping */
+.form-group p {
+  animation: fadeUp 0.35s var(--ease-out) backwards;
+}
+
+/* ------------------------------------------------------------ footer --- */
+.footer .icons a {
+  display: inline-flex;
+  transition:
+    transform 0.3s var(--ease-spring),
+    color 0.3s ease;
+}
+.footer .icons a:hover {
+  transform: translateY(-5px) scale(1.15);
+  color: #6db3ff;
+}
+.footer .footer_links span a {
+  transition: color 0.3s ease;
+}
+
+/* ---------------------------------------------------- reduced motion --- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .reveal {
+    opacity: 1;
+  }
+}

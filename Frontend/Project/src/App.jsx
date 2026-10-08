@@ -1,5 +1,6 @@
 import { RouterProvider } from "react-router-dom";
 import "./App.css";
+import "./animations.css";
 import { Toaster } from "react-hot-toast";
 import { routing } from './router/Router';
 

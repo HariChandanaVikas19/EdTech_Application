@@ -71,8 +71,12 @@ const AllBootcamps = () => {
 
         <div className="bootcamp">
           {filteredBootcamps.length > 0 ? (
-            filteredBootcamps.map((bootcamp) => (
-              <div key={bootcamp._id} className="bootcamp_container">
+            filteredBootcamps.map((bootcamp, index) => (
+              <div
+                key={bootcamp._id}
+                className="bootcamp_container"
+                style={{ "--i": Math.min(index, 8) }}
+              >
                 <div className="single_bootcamp">
                   <img
                     src={bootcamp.photo}

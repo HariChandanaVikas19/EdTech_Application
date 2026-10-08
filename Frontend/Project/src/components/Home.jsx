@@ -2,7 +2,7 @@ import { Link, Navigate } from "react-router-dom";
 import { useAuth } from "./Context/Contextapi";
 import BaseURL from "./Axios/AxiosInstance";
 import { useEffect, useState } from "react";
-import Navbar from "./Navbar";
+import useScrollReveal from "../hooks/useScrollReveal";
 import Footer from "./Footer";
 const Home = () => {
   let { token } = useAuth();
@@ -23,9 +23,9 @@ const Home = () => {
   useEffect(() => {
     fetchBootcamps();
   }, []);
+  useScrollReveal([bootcamp, token]);
   return (
     <div>
-      <Navbar />
       <main className="main_block">
         <div className="main_home">
           <h1 className="main_header">Get Started Digital Learning</h1>
@@ -45,8 +45,8 @@ const Home = () => {
         </div>
       </main>
       <div className="course_block">
-        <h2 className="course_header">Discover our popular courses</h2>
-        <p className="course_para">
+        <h2 className="course_header reveal">Discover our popular courses</h2>
+        <p className="course_para reveal" style={{ "--i": 1 }}>
           Explore our popular courses designed to help you learn new skills
           quickly and effective Gain practical knowledge and advance your career
           at your own pace. Join thousands of learners who are achieving their
@@ -54,9 +54,13 @@ const Home = () => {
         </p>
         {token ? (
           <div className="home_bootcamps">
-            {bootcamp.slice(0,3).map((bootcamp) => {
+            {bootcamp.slice(0,3).map((bootcamp, index) => {
               return (
-                <div className="home_single_bootcamp">
+                <div
+                  className="home_single_bootcamp reveal"
+                  key={bootcamp._id}
+                  style={{ "--i": index }}
+                >
                   <img src={bootcamp.photo} alt="" />
                   <h2>{bootcamp.name}</h2>
                   {showFull
@@ -70,7 +74,7 @@ const Home = () => {
             })}
           </div>
         ) : (
-          <section className="home_bootcamps_nologin">
+          <section className="home_bootcamps_nologin reveal">
             <h1>Please login to see our popular courses .......</h1>
             <Link to="/login">Login</Link>
           </section>
@@ -84,7 +88,7 @@ const Home = () => {
           ""
         )}
       </div>
-      <div className="course_registration">
+      <div className="course_registration reveal">
         <h1>Ready to join?</h1>
         <p>
           Take the next step in your learning journey. Unlock access to
@@ -93,9 +97,9 @@ const Home = () => {
         <button>Registration</button>
       </div>
       <div className="feedback_container">
-        <h1>Feedback of successful students from EduTech</h1>
+        <h1 className="reveal">Feedback of successful students from EduTech</h1>
         <div className="feedbacks">
-          <section className="feedback">
+          <section className="feedback reveal" style={{ "--i": 0 }}>
             <p>
               "I joined this platform with little knowledge of programming, but
               the courses are very well-structured. Each topic is explained
@@ -113,7 +117,7 @@ const Home = () => {
               </aside>
             </article>
           </section>
-          <section className="feedback">
+          <section className="feedback reveal" style={{ "--i": 1 }}>
             <p>
               "Learning here has been an amazing experience — everything is
               practical and hands-on. The flexibility to learn at my own pace

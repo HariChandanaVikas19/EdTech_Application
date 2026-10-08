@@ -56,9 +56,13 @@ const AllCourses = () => {
       <div className="all_courses">
         <Link className="back" to="/all-bootcamps">Back</Link>
 
-        {courses.map((course) => {
+        {courses.map((course, index) => {
           return (
-            <div className="single_course" key={course._id}>
+            <div
+              className="single_course"
+              key={course._id}
+              style={{ "--i": Math.min(index, 8) }}
+            >
               <h2>{course.title}</h2>
 
               <p>
