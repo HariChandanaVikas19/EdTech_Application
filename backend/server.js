@@ -22,7 +22,10 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 //%Handling the CORS
-app.use(cors());
+app.use(cors({
+  origin:[process.env.CLIENT_URL,"http://localhost:5173"],
+  credentials : true
+}));
 
 //% Creating the routes
 app.use("/api/v1/auth", userRoutes);

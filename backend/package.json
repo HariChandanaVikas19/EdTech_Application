@@ -4,6 +4,7 @@
   "description": "application for creating an using bootcamps, courses and users",
   "main": "server.js",
   "scripts": {
+    "start" : "node server.js",
     "dev": "nodemon server.js"
   },
   "author": "\"Diwakar Kumar Rai\"",
