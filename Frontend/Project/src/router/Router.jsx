@@ -15,6 +15,8 @@ import SingleCourse from "../components/Courses/SingleCourse";
 import EditCourse from "../components/Courses/EditCourse";
 import Navbar from "../components/Navbar";
 import CourseVideo from "../components/Courses/CourseVideo";
+import Careers from "../components/Careers";
+import Aboutus from "../components/Aboutus";
 export let routing = createBrowserRouter([
   {
     path: "/",
@@ -80,6 +82,14 @@ export let routing = createBrowserRouter([
       //  path:"/course-video",
       //  element:<CourseVideo/>
       // },
+      {
+        path : "/careers",
+        element : <Careers/>
+      },
+      {
+        path : "/aboutus",
+        element : <Aboutus/>
+      },
       {
         path: "*",
         element: <Notfound />,
