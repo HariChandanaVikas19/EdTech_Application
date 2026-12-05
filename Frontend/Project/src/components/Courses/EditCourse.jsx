@@ -14,44 +14,45 @@ const EditCourse = () => {
     duration: "",
     price: "",
     minimumSkill: "",
-    videoUrl : ""
+    videoUrl: "",
   });
-  let { title, description, duration, price, minimumSkill, videoUrl} = courseData;
+  let { title, description, duration, price, minimumSkill, videoUrl } =
+    courseData;
   let handleChange = (e) => {
     let { name, value } = e.target;
     setCourseData({ ...courseData, [name]: value });
   };
   let fetchCourse = async () => {
     try {
-        let {data} = await BaseURL.get(`/api/v1/course/${id}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-    });
-    console.log(data.data);
-    let course = data.data;
-    setCourseData({
-        title : course.title,
-        description : course.description,
-        duration : course.duration,
-        price : course.price,
-        minimumSkill : course.minimumSkill,
-        videoUrl : course.videoUrl
-    })
+      let { data } = await BaseURL.get(`/api/v1/course/${id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      });
+      console.log(data.data);
+      let course = data.data;
+      setCourseData({
+        title: course.title,
+        description: course.description,
+        duration: course.duration,
+        price: course.price,
+        minimumSkill: course.minimumSkill,
+        videoUrl: course.videoUrl,
+        bootcampId: course.bootcampId,
+      });
     } catch (error) {
-        console.log(error);
+      console.log(error);
     }
   };
   useEffect(() => {
     fetchCourse();
-  },[]);
+  }, []);
   let handleSubmit = async (e) => {
     e.preventDefault();
     try {
       let payload = {
         ...courseData,
-        bootcampId: id,
         duration: Number(courseData.duration),
         price: Number(courseData.price),
       };
@@ -61,8 +62,8 @@ const EditCourse = () => {
           "Content-Type": "application/json",
         },
       });
-      toast.success("Course Updated Successfully !!")
-      navigator(`/all-bootcamps`);
+      toast.success("Course Updated Successfully !!");
+      navigator(`/all-bootcamps/all-courses/${courseData.bootcampId}`);
       console.log("course updated successfully");
     } catch (error) {
       console.log(error);
@@ -113,7 +114,14 @@ const EditCourse = () => {
             <option value="intermediate">Intermediate</option>
             <option value="advanced">Advanced</option>
           </select>
-            <input type="text" name="videoUrl" id="videoUrl" value={videoUrl} onChange={handleChange} placeholder="enter the video url"/>
+          <input
+            type="text"
+            name="videoUrl"
+            id="videoUrl"
+            value={videoUrl}
+            onChange={handleChange}
+            placeholder="enter the video url"
+          />
           <button type="submit">Update Course</button>
         </form>
       </div>
