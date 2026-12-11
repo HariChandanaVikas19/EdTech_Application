@@ -87,6 +87,7 @@ app.use(express.json());
 //  CLIENT_URL=https://ed-tech-application.vercel.app,https://ed-tech-application-git-main-khc11.vercel.app
 const allowedOrigins = [
   "http://localhost:5173",
+  "https://ed-tech-application-zeta.vercel.app",
   ...(process.env.CLIENT_URL || "")
     .split(",")
     .map((url) => url.trim().replace(/\/$/, "")) // trim spaces and any trailing slash
