@@ -1,35 +1,25 @@
-const nodemailer = require("nodemailer");
 const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
 const User = require("../models/user.model.js");
 const dotenv = require("../config/index.config.js");
 const CustomError = require("../utils/customError.js");
 const asyncHandler = require("../utils/async.js");
+const sendEmail = require("../utils/sendEmail.js");
 
-//! Function to generate token
-const generateToken = id => {
+/**
+ * Function to generate token
+ */
+const generateToken = (id) => {
   return jwt.sign({ id }, dotenv.JWT_SECRET, {
     expiresIn: dotenv.JWT_EXPIRES_IN,
   });
 };
-/**
- * Code for handling the email verification
- */
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  port: 465,
-  host: "smtp.gmail.com",
-  secure: true,
-  auth: {
-    user: dotenv.MY_EMAIL,
-    pass: dotenv.MY_PASSWORD,
-  },
-});
+
 /**
  * Function to generate OTP
  */
 function generateOTP() {
-  let otp = Math.floor(100000 + Math.random() * 900000).toString();
-  return otp;
+  return crypto.randomInt(100000, 1000000).toString();
 }
 
 /**
@@ -37,28 +27,44 @@ function generateOTP() {
  * @METHOD POST
  * @ACCESS PUBLIC
  * @API /api/v1/auth/user
- *
  */
 exports.createUser = async (req, res, next) => {
   try {
-    let body = req.body;
+    const { username, email, password, role } = req.body;
 
-    let isExisting = await User.findOne({ email: body.email });
-    if (isExisting) {
+    let user = await User.findOne({ email });
+    if (user && user.isVerified) {
       return res.status(400).json({ message: "User already exists" });
     }
-    let otp = generateOTP();
-    let otpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes validity
-    let user = await User.create({ ...body, otp, otpExpires });
 
-    await transporter.sendMail({
-      from: `My App- ${dotenv.MY_EMAIL}`,
-      to: body.email,
-      subject: "Verify your email",
-      html: `
-      
-      <h1>Please verify your email by using this OTP</h1><h2>${otp}</h2>`,
-    });
+    const otp = generateOTP();
+    const otpExpires = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+    if (user) {
+      // signed up before but never verified: refresh details and OTP
+      user.username = username;
+      user.password = password; // hashed by the pre-save hook
+      user.otp = otp;
+      user.otpExpires = otpExpires;
+      await user.save();
+    } else {
+      user = await User.create({
+        username,
+        email,
+        password,
+        role,
+        otp,
+        otpExpires,
+      });
+    }
+
+    await sendEmail(
+      email,
+      "Verify your email",
+      `Your OTP is ${otp}. It expires in 10 minutes.`,
+      `<h1>Please verify your email by using this OTP</h1><h2>${otp}</h2><p>It expires in 10 minutes.</p>`,
+    );
+
     return res
       .status(201)
       .json({ message: "user created successfully", statusCode: 201 });
@@ -67,7 +73,13 @@ exports.createUser = async (req, res, next) => {
   }
 };
 
-exports.emailVerification = async (req, res) => {
+/**
+ * Function for verifying the email with OTP
+ * @METHOD POST
+ * @ACCESS PUBLIC
+ * @API /api/v1/auth/verify
+ */
+exports.emailVerification = async (req, res, next) => {
   try {
     let { email, otp } = req.body;
     let user = await User.findOne({ email });
@@ -77,7 +89,7 @@ exports.emailVerification = async (req, res) => {
     if (user.isVerified) {
       return res.json({ message: "User already verified!" });
     }
-    if (user.otp !== otp || user.otpExpires < new Date()) {
+    if (user.otp !== String(otp) || user.otpExpires < new Date()) {
       return res.status(400).json({ message: "Invalid or expired OTP!" });
     }
 
@@ -97,34 +109,33 @@ exports.emailVerification = async (req, res) => {
  * @ACCESS PUBLIC
  * @API /api/v1/auth/login
  */
-
 exports.loginUser = async (req, res, next) => {
   const { email, password } = req.body;
   try {
-    let user = await User.findOne({ email });
-    if (!user || (await user.matchPassword(password))) {
+    let user = await User.findOne({ email }).select("+password");
+    if (!user || !(await user.matchPassword(password))) {
       return res.status(401).json({
-        message: "User not found",
+        message: "Invalid email or password",
         error: "Invalid email or password",
       });
     }
-    // console.log(user);
-    let id = user._id.toString();
-    console.log(id);
-    const token = generateToken(id);
+    if (!user.isVerified) {
+      return res
+        .status(403)
+        .json({ message: "Please verify your email first" });
+    }
+    const token = generateToken(user._id.toString());
     res.status(200).json({ message: "logged in successfully", token });
   } catch (error) {
     next(error);
   }
 };
-
 /**
  * Function for giving user data
  * @METHOD GET
  * @ACCESS PRIVATE
  * @API /api/v1/auth/user
  */
-
 exports.getMe = async (req, res, next) => {
   try {
     const id = req.user.id;
