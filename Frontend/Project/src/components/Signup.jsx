@@ -180,7 +180,7 @@ const Signup = () => {
       console.log(data);
       toast.success("Signup successful !!");
       toast.success("Check your mail you will get otp");
-      navigator("/verifyotp");
+      navigator("/verifyotp", { state: { email } });
     } catch (error) {
       console.error(error);
 

@@ -1,8 +1,8 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useState } from "react";
 export let courseContext = createContext();
 const Contextapi = ({children}) => {
- let [token,setUserToken] = useState(null);
- let [role,setRole] = useState(null);
+let [token, setUserToken] = useState(() => localStorage.getItem("user_token"));
+let [role, setRole] = useState(() => localStorage.getItem("role"));
  useEffect(()=>{
   let token = localStorage.getItem("user_token");
   if(token){
